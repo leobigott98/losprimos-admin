@@ -7,6 +7,7 @@ import {
   Revenue,
   Sabores,
   Zonas,
+  Menu
 } from "./definitions";
 import { Cliente, Ordenes } from "./definitions";
 import { FieldPacket, QueryResult, RowDataPacket } from "mysql2";
@@ -45,7 +46,7 @@ export async function fetchFilteredClientes(
         LOWER(cliente_telefono) LIKE ?
       )
       GROUP BY cliente_telefono
-      ORDER BY created_at DESC
+      ORDER BY n_orders DESC
       LIMIT ? OFFSET ?;`,
       [searchTerm, searchTerm, ITEMS_PER_PAGE, offset]
     );
@@ -426,6 +427,129 @@ export async function fetchFillingsPages(query?: string, category?: string, stat
         SELECT * 
       FROM sabores
        ${whereClause}) n_fillings ;`,
+      params
+    );
+
+    const totalRows = rows[0].total as number;
+    const totalPages = Math.ceil(totalRows / ITEMS_PER_PAGE);
+    return totalPages;
+  } catch (error) {
+    console.error("Database Error:", error);
+    throw new Error("Failed to fetch total number of customers.");
+  }
+}
+export async function fetchFilteredMenu(
+  query: string,
+  currentPage: number,
+  category?: string,
+  status?: string,
+  restaurant?: string
+) {
+  try {
+    const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+    const params: any[] = [];
+    const conditions: string[] = [];
+
+    // Base search term (for name/codebot)
+    if (query) {
+      const searchTerm = `%${query.toLowerCase()}%`;
+      conditions.push(
+        `(LOWER(menu_producto) LIKE ? OR LOWER(menu_descripcion) LIKE ? OR LOWER(menu_cod) LIKE ?)`
+      );
+      params.push(searchTerm, searchTerm, searchTerm);
+    }
+
+    // Category filter
+    if (category) {
+      conditions.push(`LOWER(p_categoria.categoria_nombre) = ?`);
+      params.push(category.toLowerCase());
+    }
+
+    // Status filter (assuming 1 = disponible, 0 = agotado)
+    if (status) {
+      conditions.push(`LOWER(p_status.status_nombre) = ?`);
+      params.push(status.toLowerCase());
+    }
+
+    if (restaurant) {
+      conditions.push(`LOWER(restaurante.rest_nombre) = ?`);
+      params.push(restaurant.toLowerCase());
+    }
+
+    conditions.push(`p_status.status_tipo = 'menu'`);
+
+    // Build final WHERE clause
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+    // Add pagination
+    params.push(ITEMS_PER_PAGE, offset);
+
+    const [response]: [QueryResult, FieldPacket[]] = await pool.query(
+      `
+      SELECT menu.menu_id AS menu_id, restaurante.rest_nombre AS rest_nombre, p_categoria.categoria_nombre AS categoria_nombre, menu.menu_producto AS menu_producto, menu.menu_descripcion AS menu_descripcion, menu.menu_precio AS menu_precio, menu.menu_cod AS menu_cod, menu.status_valor AS status_valor, p_status.status_nombre AS status_nombre, menu.creado AS creado, menu.actualizado AS actualizado  
+      FROM menu
+      LEFT JOIN restaurante ON menu.rest_valor = restaurante.rest_valor
+      LEFT JOIN p_categoria ON menu.categoria_valor = p_categoria.categoria_valor
+      LEFT JOIN p_status ON menu.status_valor = p_status.status_valor
+      ${whereClause}
+      ORDER BY creado DESC
+      LIMIT ? OFFSET ?;
+      `,
+      params
+    );
+
+    return response as Menu[];
+  } catch (error) {
+    console.error(error);
+    throw new Error("Failed to fetch filtered fillings");
+  }
+}
+
+
+export async function fetchMenuPages(query?: string, category?: string, status?: string, restaurant?: string) {
+  try {
+    const params: any[] = [];
+    const conditions: string[] = [];
+
+    // Base search term (for name/codebot)
+    if (query) {
+      const searchTerm = `%${query.toLowerCase()}%`;
+      conditions.push(
+        `(LOWER(menu_producto) LIKE ? OR LOWER(menu_descripcion) LIKE ? OR LOWER(menu_cod) LIKE ?)`
+      );
+      params.push(searchTerm, searchTerm, searchTerm);
+    }
+
+    // Category filter
+    if (category) {
+      conditions.push(`LOWER(p_categoria.categoria_nombre) = ?`);
+      params.push(category.toLowerCase());
+    }
+
+    // Status filter (assuming 1 = disponible, 0 = agotado)
+    if (status) {
+      conditions.push(`LOWER(p_status.status_nombre) = ?`);
+      params.push(status.toLowerCase());
+    }
+
+    if (restaurant) {
+      conditions.push(`LOWER(restaurante.rest_nombre) = ?`);
+      params.push(restaurant.toLowerCase());
+    }
+
+    conditions.push(`p_status.status_tipo = 'menu'`);
+
+    // Build final WHERE clause
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+    const [rows]: [RowDataPacket[], FieldPacket[]] = await pool.query(
+      `SELECT COUNT(*) AS total FROM (
+        SELECT menu.menu_id AS menu_id, restaurante.rest_nombre AS rest_nombre, p_categoria.categoria_nombre AS categoria_nombre, menu.menu_producto AS menu_producto, menu.menu_descripcion AS menu_descripcion, menu.menu_precio AS menu_precio, menu.menu_cod AS menu_cod, menu.status_valor AS status_valor, p_status.status_nombre AS status_nombre, menu.creado AS creado, menu.actualizado AS actualizado 
+        FROM menu
+        LEFT JOIN restaurante ON menu.rest_valor = restaurante.rest_valor
+        LEFT JOIN p_categoria ON menu.categoria_valor = p_categoria.categoria_valor
+        LEFT JOIN p_status ON menu.status_valor = p_status.status_valor
+        ${whereClause}) n_fillings ;`,
       params
     );
 

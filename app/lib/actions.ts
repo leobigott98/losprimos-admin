@@ -59,13 +59,50 @@ export async function createDeliveryZone(
   prevState: string | undefined,
   formData: FormData
 ): Promise<string> {
+  try {
     const { zona_nombre, zona_precio} = CreateDeliveryZone.parse({
         zona_nombre: formData.get('zona_nombre'),
-        zona_precio: formData.get('zona_precio'),
+        zona_precio: Number(formData.get('zona_precio')),
     })
 
-    try {
+    
         const [response]: [RowDataPacket[][], FieldPacket[]] = await pool.query('CALL add_zona(?, ?)', [zona_nombre, zona_precio]);
+        const result: RowDataPacket = response[0][0];
+        return result.results as string
+    } catch (error) {
+        console.error('Database Error:', error);
+        return 'Fallo del sistema'
+        //throw new Error('Failed to create new filling.');
+    }
+    //revalidatePath('/dashboard/fillings');
+    //redirect('/dashboard/fillings');
+}
+
+const ProductFormSchema = z.object({
+    menu_nombre: z.string(),
+    menu_restaurante: z.number(),
+    menu_categoria: z.number(),
+    menu_descripcion: z.string(),
+    menu_precio: z.number(),
+})
+
+const CreateProduct = ProductFormSchema.omit({});
+
+export async function createProduct(
+  prevState: string | undefined,
+  formData: FormData
+): Promise<string> {
+  try {
+    const { menu_nombre, menu_restaurante, menu_categoria, menu_descripcion, menu_precio } = CreateProduct.parse({
+        menu_nombre: formData.get('menu_producto'),
+        menu_restaurante: Number(formData.get('rest_valor')),
+        menu_categoria: Number(formData.get('categoria_valor')),
+        menu_descripcion: formData.get('menu_descripcion'),
+        menu_precio: Number(formData.get('menu_precio')),
+    })
+
+    
+        const [response]: [RowDataPacket[][], FieldPacket[]] = await pool.query('CALL add_prod_menu(?, ?, ?, ?, ?)', [menu_restaurante, menu_categoria, menu_nombre, menu_descripcion, menu_precio]);
         const result: RowDataPacket = response[0][0];
         return result.results as string
     } catch (error) {
@@ -159,6 +196,17 @@ export async function toggleDeliveryZoneStatus(id: number, currentValue: number)
     const newValue = currentValue === 1 ? 2 : 1;
     await pool.query('UPDATE p_zonas SET status_valor = ?, actualizado = (NOW() - INTERVAL 240 MINUTE) WHERE zona_id = ?', [newValue, id]);
     revalidatePath('/dashboard/delivery'); // Refresh table
+  } catch (error) {
+    console.error('DB Error:', error);
+    throw new Error('Failed to toggle status.');
+  }
+}
+
+export async function toggleMenuStatus(id: number, currentValue: number) {
+  try {
+    const newValue = currentValue === 1 ? 2 : 1;
+    await pool.query('UPDATE menu SET menu.status_valor = ?, actualizado = (NOW() - INTERVAL 240 MINUTE) WHERE zona_id = ?', [newValue, id]);
+    revalidatePath('/dashboard/menu'); // Refresh table
   } catch (error) {
     console.error('DB Error:', error);
     throw new Error('Failed to toggle status.');

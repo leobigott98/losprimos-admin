@@ -21,11 +21,14 @@ export type ClienteTable = {
 
 export type Menu = {
   menu_id: number;
-  rest_valor: string;
-  menu_descricion: string;
+  rest_nombre: string;
+  menu_descripcion: string;
   menu_precio: number;
-  cat_id: number;
-  menu_disponibilidad: number;
+  categoria_nombre: string;
+  menu_producto: string;
+  menu_cod: string;
+  status_nombre: string;
+  status_valor: number;
   creado: Date;
   actualizado: Date;
 }
