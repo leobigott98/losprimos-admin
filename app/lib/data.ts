@@ -492,7 +492,7 @@ export async function fetchFilteredMenu(
       LEFT JOIN p_categoria ON menu.categoria_valor = p_categoria.categoria_valor
       LEFT JOIN p_status ON menu.status_valor = p_status.status_valor
       ${whereClause}
-      ORDER BY creado DESC
+      ORDER BY categoria_nombre ASC
       LIMIT ? OFFSET ?;
       `,
       params
