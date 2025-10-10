@@ -52,7 +52,7 @@ export default async function Page(props: {
               type: "select",
               name: "category",
               label: "Categoría",
-              options: ["Mar", "Normal", "Refresco", "Lipton"],
+              options: ["Mar", "Normal", "Refresco", "Lipton", "Premium"],
             },
             /* { type: "dateRange", name: "date", label: "Date Range" },
             {

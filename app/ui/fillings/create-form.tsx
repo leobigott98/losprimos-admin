@@ -16,6 +16,10 @@ const categoriasSabores = [
     value: 'normal'
   },
   {
+    label: 'premium',
+    value: 'premium'
+  },
+  {
     label: 'mar',
     value: 'mar'
   },
