@@ -20,10 +20,6 @@ const categoriasSabores = [
     value: 'premium'
   },
   {
-    label: 'mar',
-    value: 'mar'
-  },
-  {
     label: 'refresco',
     value: 'refresco'
   },

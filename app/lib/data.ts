@@ -246,7 +246,7 @@ export async function fetchRevenue() {
     const [response]: [RowDataPacket[], FieldPacket[]] = await pool.query(`
       SELECT date_format((create_at), '%h %p')  AS 'hour', COUNT(orden_id) AS 'orders'
       FROM ordenes
-      WHERE create_at > NOW() - INTERVAL 60 DAY
+      WHERE create_at > NOW() - INTERVAL 30 DAY
       GROUP BY date_format((create_at), '%h %p');`);
 
     const revenue: Revenue[] = response as Revenue[];
@@ -465,7 +465,7 @@ export async function fetchFilteredMenu(
       params.push(category.toLowerCase());
     }
 
-    // Status filter (assuming 1 = disponible, 0 = agotado)
+    // Status filter (assuming 1 = disponible, 2 = agotado)
     if (status) {
       conditions.push(`LOWER(p_status.status_nombre) = ?`);
       params.push(status.toLowerCase());

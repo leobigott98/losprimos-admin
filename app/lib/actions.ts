@@ -14,7 +14,7 @@ const FillingsFormSchema = z.object({
     sabor_id: z.number(),
     sabor_nombre: z.string(),
     sabor_disponible: z.number(),
-    sabor_categoria: z.enum(['normal', 'mar', 'refresco', 'lipton']),
+    sabor_categoria: z.enum(['normal', 'premium', 'refresco', 'lipton']),
     creado: z.date(),
     actualizado: z.date(),
 })
@@ -205,7 +205,7 @@ export async function toggleDeliveryZoneStatus(id: number, currentValue: number)
 export async function toggleMenuStatus(id: number, currentValue: number) {
   try {
     const newValue = currentValue === 1 ? 2 : 1;
-    await pool.query('UPDATE menu SET menu.status_valor = ?, actualizado = (NOW() - INTERVAL 240 MINUTE) WHERE zona_id = ?', [newValue, id]);
+    await pool.query('UPDATE menu SET menu.status_valor = ?, actualizado = (NOW() - INTERVAL 240 MINUTE) WHERE menu_id = ?', [newValue, id]);
     revalidatePath('/dashboard/menu'); // Refresh table
   } catch (error) {
     console.error('DB Error:', error);

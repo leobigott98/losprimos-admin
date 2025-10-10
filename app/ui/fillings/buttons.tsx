@@ -39,7 +39,21 @@ export function AddDeliveryZone() {
   );
 } */
 
+// Disabled AddDeliveryZone Button
 export function AddMenu() {
+  return (
+    <div
+      
+      className="flex h-10 items-center rounded-lg bg-gray-300 px-4 text-sm font-medium text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+    >
+      <span className="hidden md:block">Agregar Producto</span>{' '}
+      <PlusIcon className="h-5 md:ml-4" />
+    </div>
+  );
+}
+
+// Enable Add Menu Button
+/* export function AddMenu() {
   return (
     <Link
       href="/dashboard/menu/create"
@@ -49,7 +63,7 @@ export function AddMenu() {
       <PlusIcon className="h-5 md:ml-4" />
     </Link>
   );
-}
+} */
 
 export function UpdateInvoice({ id }: { id: string }) {
   return (

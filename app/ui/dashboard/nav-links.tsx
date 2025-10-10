@@ -21,7 +21,7 @@ const links = [
   { name: 'Clientes', href: '/dashboard/customers', icon: UserGroupIcon },
   { name: 'Sabores', href: '/dashboard/fillings', icon: EyeDropperIcon },
   { name: 'Delivery', href: '/dashboard/delivery', icon: MapPinIcon },
-  /* { name: 'Menú', href: '/dashboard/menu', icon: ClipboardIcon }, */
+  { name: 'Menú', href: '/dashboard/menu', icon: ClipboardIcon },
   { name: 'WhatsApp', href: '/dashboard/whatsapp', icon: QrCodeIcon },
 ];
 

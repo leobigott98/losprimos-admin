@@ -40,7 +40,7 @@ export const generateYAxis = (revenue: Revenue[]) => {
   const highestRecord = Math.max(...revenue.map((month) => month.orders));
   const topLabel = Math.ceil(highestRecord);
 
-  for (let i = topLabel; i >= 0; i -= 4) {
+  for (let i = topLabel; i >= 0; i -= 5) {
     yAxisLabels.push(`${i}`);
   }
 
