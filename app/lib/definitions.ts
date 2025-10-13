@@ -63,9 +63,10 @@ export type Sabores = {
   sabor_id: number;
   sabor_nombre: string;
   sabor_disponible: number;
-  sabor_categoria: 'normal' | 'mar';
+  sabor_categoria: 'normal' | 'premium';
   creado: Date;
   actualizado: Date | null;
+  sabor_codebot: string
 }
 
 export type Zonas = {

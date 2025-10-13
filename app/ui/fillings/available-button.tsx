@@ -10,8 +10,7 @@ export default function AvailableButton({ filling }: { filling: Sabores }) {
   const handleClick = () => {
     startTransition(async () => {
       await toggleFillingAvailability(
-        filling.sabor_id,
-        filling.sabor_disponible
+        filling.sabor_codebot
       );
     });
   };

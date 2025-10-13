@@ -180,10 +180,9 @@ export async function registerUser(
   }
 }
 
-export async function toggleFillingAvailability(id: number, currentValue: number) {
+export async function toggleFillingAvailability(sabor_cod: string) {
   try {
-    const newValue = currentValue === 1 ? 0 : 1;
-    await pool.query('UPDATE sabores SET sabor_disponible = ?, actualizado = (NOW() - INTERVAL 240 MINUTE) WHERE sabor_id = ?', [newValue, id]);
+    await pool.query('CALL update_sabores_v1(?)', [sabor_cod]);
     revalidatePath('/dashboard/fillings'); // Refresh table
   } catch (error) {
     console.error('DB Error:', error);
