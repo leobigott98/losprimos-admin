@@ -14,7 +14,7 @@ export function AddFilling() {
 }
 
 // Disabled AddDeliveryZone Button
-export function AddDeliveryZone() {
+/* export function AddDeliveryZone() {
   return (
     <div
       
@@ -24,10 +24,10 @@ export function AddDeliveryZone() {
       <PlusIcon className="h-5 md:ml-4" />
     </div>
   );
-}
+} */
 
 // Enabled AddDeliveryZone Button
-/* export function AddDeliveryZone() {
+export function AddDeliveryZone() {
   return (
     <Link
       href="/dashboard/delivery/create"
@@ -37,7 +37,7 @@ export function AddDeliveryZone() {
       <PlusIcon className="h-5 md:ml-4" />
     </Link>
   );
-} */
+}
 
 // Disabled AddDeliveryZone Button
 export function AddMenu() {
