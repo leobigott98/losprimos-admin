@@ -1,28 +1,28 @@
-'use client';
+"use client";
 
-import { lusitana } from '@/app/ui/fonts';
+import { lusitana } from "@/app/ui/fonts";
 import {
   AtSymbolIcon,
   KeyIcon,
   ExclamationCircleIcon,
   EyeSlashIcon,
-  EyeIcon
-} from '@heroicons/react/24/outline';
-import { ArrowRightIcon } from '@heroicons/react/20/solid';
-import { Button } from './button';
-import { useActionState, useState } from 'react';
-import { authenticate } from '@/app/lib/actions';
-import { useSearchParams } from 'next/navigation';
+  EyeIcon,
+} from "@heroicons/react/24/outline";
+import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { Button } from "./button";
+import { useActionState, useState } from "react";
+import { authenticate } from "@/app/lib/actions";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, formAction, isPending] = useActionState(
     authenticate,
-    undefined,
+    undefined
   );
 
   return (
@@ -62,35 +62,40 @@ export default function LoginForm() {
               <input
                 className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
                 id="password"
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 name="password"
                 placeholder="Introduzca su contraseña"
                 required
                 minLength={6}
               />
               <KeyIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
-              {
-                showPassword ? (
-                  <EyeSlashIcon
-                    className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
-                    onClick={()=> setShowPassword(!showPassword)}
-                    />
-                ) : (
-                  <EyeIcon
-                    className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
-                    onClick={()=> setShowPassword(!showPassword)}
-                    />
-                )
-              }
+              {showPassword ? (
+                <EyeSlashIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowPassword(!showPassword)}
+                />
+              ) : (
+                <EyeIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowPassword(!showPassword)}
+                />
+              )}
             </div>
           </div>
         </div>
         <input type="hidden" name="redirectTo" value={callbackUrl} />
         <Button className="mt-4 w-full" aria-disabled={isPending}>
-          Iniciar Sesión <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
+          Iniciar Sesión{" "}
+          <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
         </Button>
-        <Button className="mt-4 w-full bg-yellow-500 hover:bg-yellow-400 active:bg-yellow-600" type='button' onClick={() => router.push("/auth/sign-up")} aria-disabled={isPending}>
-          ¿No tienes cuenta? Regístrate <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
+        <Button
+          className="mt-4 w-full bg-yellow-500 hover:bg-yellow-400 active:bg-yellow-600"
+          type="button"
+          onClick={() => router.push("/auth/sign-up")}
+          aria-disabled={isPending}
+        >
+          ¿No tienes cuenta? Regístrate{" "}
+          <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
         </Button>
         <Button
           type="button"
@@ -100,6 +105,15 @@ export default function LoginForm() {
           Cancelar
           <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
         </Button>
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            onClick={() => router.push("/auth/forgot-password")}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
         <div
           className="flex h-8 items-end space-x-1"
           aria-live="polite"
@@ -111,7 +125,7 @@ export default function LoginForm() {
               <p className="text-sm text-red-500">{errorMessage}</p>
             </>
           )}
-          </div>
+        </div>
       </div>
     </form>
   );

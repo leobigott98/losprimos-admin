@@ -6,6 +6,9 @@ import {
   KeyIcon,
   ExclamationCircleIcon,
   UserCircleIcon,
+  EyeSlashIcon,
+  EyeIcon,
+  LockClosedIcon
 } from "@heroicons/react/24/outline";
 import { ArrowRightIcon } from "@heroicons/react/20/solid";
 import { Button } from "@/app/ui/button";
@@ -20,6 +23,10 @@ export default function SignUpForm() {
   const router = useRouter();
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmationPassword, setShowConfirmationPassword] = useState(false);
   const [errorMessage, formAction, isPending] = useActionState(
     async (prevState: string | undefined, formData: FormData) => {
       setHasSubmitted(true); // ✅ Mark as submitted
@@ -114,18 +121,72 @@ export default function SignUpForm() {
               <input
                 className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
+                value={password}
+                onChange={(event)=> setPassword(event?.target.value)}
                 placeholder="Contraseña"
                 required
                 minLength={6}
               />
               <KeyIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
+              {showPassword ? (
+                <EyeSlashIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowPassword(!showPassword)}
+                />
+              ) : (
+                <EyeIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowPassword(!showPassword)}
+                />
+              )}
             </div>
+          </div>
+          <div className="mt-4">
+            <label
+              className="mb-3 mt-5 block text-xs font-medium text-gray-900"
+              htmlFor="password"
+            >
+              Confirmar Contraseña
+            </label>
+            <div className="relative">
+              <input
+                className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
+                id="passwordConfirm"
+                type={showConfirmationPassword ? "text" : "password"}
+                name="passwordConfirm"
+                value={confirmPassword}
+                onChange={(event)=> setConfirmPassword(event?.target.value)}
+                placeholder="Confirmar Contraseña"
+                required
+                minLength={6}
+              />
+              <LockClosedIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
+              {showConfirmationPassword ? (
+                <EyeSlashIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowConfirmationPassword(!showConfirmationPassword)}
+                />
+              ) : (
+                <EyeIcon
+                  className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 cursor-pointer text-gray-500 peer-focus:text-gray-900"
+                  onClick={() => setShowConfirmationPassword(!showConfirmationPassword)}
+                />
+              )}
+            </div>
+            {
+              password !== '' && confirmPassword !== '' &&
+                password !== confirmPassword ? (
+                  <p className="mt-1 text-sm text-red-500">Las contraseñas no coinciden.</p>
+                ) : (
+                  <></>
+                )
+              }
           </div>
         </div>
         <input type="hidden" name="redirectTo" value={callbackUrl} />
-        <Button className="mt-4 w-full" aria-disabled={isPending}>
+        <Button className="mt-4 w-full" aria-disabled={isPending || password !== confirmPassword || password === ''}>
           Registrarse{" "}
           <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
         </Button>

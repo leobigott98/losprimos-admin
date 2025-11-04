@@ -1,4 +1,5 @@
-import type { NextAuthConfig } from 'next-auth';
+import type { NextAuthConfig, Session, User } from "next-auth";
+import type { JWT } from "next-auth/jwt";
  
 export const authConfig = {
   pages: {
@@ -9,7 +10,7 @@ export const authConfig = {
     strategy: 'jwt',
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user }: { token: JWT; user?: User }) {
       // When user logs in, enrich token with id/status
       if (user) {
         token.id = (user as any).id;
@@ -17,7 +18,13 @@ export const authConfig = {
       }
       return token;
     },
-    async session({ session, token }) {
+    async session({
+      session,
+      token,
+    }: {
+      session: Session;
+      token: JWT & { id?: string; status_valor?: number };
+    }) {
       // Enrich session object with id/status from token
       // @ts-expect-error custom fields
       session.user.id = token.id as string | undefined;
@@ -25,7 +32,13 @@ export const authConfig = {
       session.user.status_valor = token.status_valor as number | undefined;
       return session;
     },
-    authorized({ auth, request: { nextUrl } }) {
+    authorized({
+      auth,
+      request: { nextUrl },
+    }: {
+      auth: any;
+      request: { nextUrl: URL };
+    }) {
       const path = nextUrl.pathname;
 
     // Skip auth for static files

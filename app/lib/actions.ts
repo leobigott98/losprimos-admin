@@ -2,13 +2,14 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { pool } from '../config/mysql';
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
 import { FieldPacket, QueryResult, RowDataPacket } from 'mysql2';
 import bcrypt from 'bcrypt';
-import { v4 as uuidv4 } from 'uuid'
+import { v4 as uuidv4 } from 'uuid';
+import { createPasswordReset, generateToken, getUserIdByEmail, validateAndConsumeToken  } from './password-reset';
+import nodemailer from 'nodemailer';
 
 const FillingsFormSchema = z.object({
     sabor_id: z.number(),
@@ -141,6 +142,11 @@ export async function registerUser(
   const apellido = formData.get('apellido') as string;
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
+  const passwordConfirm = formData.get('passwordConfirm') as string;
+
+  if (password !== passwordConfirm) {
+    return 'Las contraseñas no coinciden.';
+  }
 
   const schema = z.object({
     nombre: z.string().min(1),
@@ -222,4 +228,105 @@ export async function updateOrderStatus( formData: FormData){
     console.error('Order Update Error:', error);
     throw new Error('Failed to update order status.');
   }
+}
+
+/**
+ * Sends a password reset email using Outlook SMTP.
+ * @param email Recipient's email
+ * @param link  Password reset link
+ */
+export async function sendResetEmail(email: string, link: string) {
+  try {
+    // Create a reusable transporter
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.office365.com",
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: false, // STARTTLS (false means TLS upgrade)
+      auth: {
+        user: process.env.SMTP_USER!,
+        pass: process.env.SMTP_PASS!,
+      },
+      tls: {
+        ciphers: "SSLv3",
+      },
+    });
+
+    // Compose email
+    const mailOptions = {
+      from: process.env.SMTP_FROM || process.env.SMTP_USER!,
+      to: email,
+      subject: "Restablece tu contraseña | Arepazo Admin",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #333;">
+          <h2>Solicitud de restablecimiento de contraseña</h2>
+          <p>Has solicitado restablecer la contraseña de tu cuenta. 
+          Haz clic en el siguiente botón para establecer una nueva contraseña:</p>
+          <p style="text-align: center; margin: 20px 0;">
+            <a href="${link}"
+               style="background-color: #177ccf; color: white; padding: 10px 20px;
+                      text-decoration: none; border-radius: 6px; font-weight: bold;">
+              Restablecer Contraseña
+            </a>
+          </p>
+          <p>Si no solicitaste este cambio, ignora este correo.</p>
+          <p style="font-size: 0.9em; color: #555;">Este enlace expirará en 30 minutos.</p>
+        </div>
+      `,
+    };
+
+    // Send email
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`✅ Reset email sent to ${email}: ${info.messageId}`);
+  } catch (error) {
+    console.error("❌ Error sending password reset email:", error);
+    throw new Error("Error al enviar el correo electrónico de restablecimiento.");
+  }
+}
+
+export async function requestPasswordReset(
+  _prev: string | undefined,
+  formData: FormData
+) {
+  const schema = z.object({ email: z.string().email() });
+  const parsed = schema.safeParse({ email: formData.get('email') });
+
+  if (!parsed.success) return 'Email inválido.';
+
+  const email = parsed.data.email.toLowerCase().trim();
+  const userId = await getUserIdByEmail(email);
+
+  // Always respond success (don’t leak which emails exist)
+  if (!userId) return undefined;
+
+  const { token, hash } = generateToken();
+  await createPasswordReset(userId, hash, 30);
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const link = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+
+  await sendResetEmail(email, link);
+  return undefined;
+}
+
+export async function resetPassword(
+  _prev: string | undefined,
+  formData: FormData
+) {
+  const email = (formData.get('email') as string | undefined)?.trim();
+  const token = formData.get('token') as string | undefined;
+  const password = formData.get('password') as string | undefined;
+  const confirm = formData.get('confirm') as string | undefined;
+
+  if (!email || !token || !password || !confirm) return 'Datos incompletos.';
+  if (password.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
+  if (password !== confirm) return 'Las contraseñas no coinciden.';
+
+  const userIdUuid = await validateAndConsumeToken(email, token);
+  if (!userIdUuid) return 'El enlace no es válido o ha expirado.';
+
+  const hash = await bcrypt.hash(password, 10);
+  await pool.query(
+    'UPDATE usuarios SET usuario_clave = ? WHERE usuario_id = UUID_TO_BIN(?)',
+    [hash, userIdUuid]
+  );
+  return undefined;
 }
