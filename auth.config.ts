@@ -5,7 +5,26 @@ export const authConfig = {
     signIn: '/auth/sign-in',
     newUser: '/auth/sign-up'
   },
+  session: {
+    strategy: 'jwt',
+  },
   callbacks: {
+    async jwt({ token, user }) {
+      // When user logs in, enrich token with id/status
+      if (user) {
+        token.id = (user as any).id;
+        token.status_valor = (user as any).status_valor;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      // Enrich session object with id/status from token
+      // @ts-expect-error custom fields
+      session.user.id = token.id as string | undefined;
+      // @ts-expect-error custom fields
+      session.user.status_valor = token.status_valor as number | undefined;
+      return session;
+    },
     authorized({ auth, request: { nextUrl } }) {
       const path = nextUrl.pathname;
 
@@ -26,7 +45,7 @@ export const authConfig = {
     }
     // Auth logic
       const isLoggedIn = !!auth?.user;
-      const isOnDashboard = nextUrl.pathname.startsWith('/dashboard');
+      const isOnDashboard = path.startsWith('/dashboard');
       if (isOnDashboard) {
         if (isLoggedIn) return true;
         return false; // Redirect unauthenticated users to login page

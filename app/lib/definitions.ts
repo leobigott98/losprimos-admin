@@ -89,11 +89,11 @@ export type Status = {
 }
 
 export type Usuarios = {
-  usuario_id: number;
-  usuario_nombre: string;
-  usuario_apellido: string;
+  usuario_id: string;
   usuario_email: string;
   usuario_clave: string;
+  usuario_nombre: string;
+  usuario_apellido: string;
   status_valor: number;
   creado: Date;
   actualizado: Date;
